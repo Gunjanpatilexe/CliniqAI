@@ -3,118 +3,426 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bio Medical RAG App</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <title>clinqAI</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=Sora:wght@400;600&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
+        :root {
+            --blue-50: #e8f1fb;
+            --blue-100: #c3d9f5;
+            --blue-200: #8fb9ec;
+            --blue-400: #3a82d4;
+            --blue-600: #1a5faa;
+            --blue-700: #134d8e;
+            --blue-800: #0c3872;
+            --blue-900: #071f4a;
+            --surface: #f4f7fc;
+            --card-bg: #ffffff;
+            --border: #dae3f0;
+            --text-primary: #0c1e3a;
+            --text-secondary: #4a607d;
+            --text-muted: #7d95b0;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
         body {
-            background-color: black;
-            font-family: 'Poppins', sans-serif;
-            color: white;
+            background-color: var(--surface);
+            background-image:
+                radial-gradient(ellipse 80% 60% at 50% -10%, rgba(58, 130, 212, 0.10) 0%, transparent 70%);
+            font-family: 'DM Sans', sans-serif;
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 40px 16px 60px;
         }
+
         .chat-container {
-            max-width: 800px;
-            margin: 50px auto;
-            margin-top: 10%;
-            padding: 20px;
-            background-color: #333;
-            border-radius: 10px;
+            max-width: 760px;
+            margin: 0 auto;
         }
-        .chat-heading {
+
+        /* Header */
+        .app-header {
             text-align: center;
-            font-size: 2.5em;
+            margin-bottom: 36px;
+        }
+
+        .app-header .badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--blue-600);
+            background: var(--blue-50);
+            border: 1px solid var(--blue-100);
+            border-radius: 100px;
+            padding: 5px 14px;
+            margin-bottom: 16px;
+        }
+
+        .badge-pill .dot {
+            width: 6px;
+            height: 6px;
+            background: var(--blue-400);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .chat-heading {
+            font-family: 'Sora', sans-serif;
+            font-size: 2rem;
             font-weight: 600;
-            margin-bottom: 30px;
-            color: #ffd700; /* Golden color for the heading */
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+            margin-bottom: 10px;
         }
-        .chat-input {
-            margin-top: 20px; /* Added margin */
-            margin-bottom: 20px;
-            height: 100px; /* Increased height */
+
+        .chat-heading span {
+            color: var(--blue-600);
         }
-        .chat-button {
-            background-color: green;
-            color: white;
-            padding: 10px 20px;
-            font-size: 1.2em;
+
+        .app-subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 400;
         }
-        .chat-response {
-            background-color: #444;
-            padding: 15px;
-            border-radius: 5px;
-            min-height: 100px; /* Minimum height for the response box */
-            margin-top: 20px;
-        }
+
+        /* Accordion */
         .accordion {
-            margin-top: 20px;
-            background-color: #444;
-            border-radius: 5px;
+            margin-bottom: 24px;
+            background: none;
+            border: none;
         }
+
+        .accordion-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border) !important;
+            border-radius: 10px !important;
+            overflow: hidden;
+        }
+
+        .accordion-header {}
+
         .accordion-button {
-            color: white;
-            background-color: #555;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--text-secondary) !important;
+            background: var(--card-bg) !important;
+            padding: 14px 18px;
+            border-radius: 10px !important;
+            box-shadow: none !important;
         }
+
+        .accordion-button::after {
+            filter: opacity(0.5);
+        }
+
+        .accordion-button:not(.collapsed) {
+            color: var(--blue-600) !important;
+            border-bottom: 1px solid var(--border);
+            border-radius: 10px 10px 0 0 !important;
+        }
+
         .accordion-body {
-            color: white; /* Improved visibility of text */
+            font-size: 13.5px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            padding: 16px 18px;
+            background: var(--blue-50);
         }
-        pre {
-            white-space:pre-wrap;
+
+        /* Main card */
+        .main-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 28px;
+            box-shadow: 0 2px 12px rgba(26, 95, 170, 0.06);
+        }
+
+        .input-label {
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        textarea#userInput {
+            width: 100%;
+            height: 110px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            color: var(--text-primary);
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 14px 16px;
+            resize: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+            line-height: 1.6;
+        }
+
+        textarea#userInput::placeholder {
+            color: var(--text-muted);
+        }
+
+        textarea#userInput:focus {
+            border-color: var(--blue-400);
+            box-shadow: 0 0 0 3px rgba(58, 130, 212, 0.12);
+            background: #fff;
+        }
+
+        .btn-submit {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 14px;
+            background: var(--blue-600);
+            color: #fff;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 22px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            letter-spacing: 0.01em;
+        }
+
+        .btn-submit:hover {
+            background: var(--blue-700);
+        }
+
+        .btn-submit:active {
+            transform: scale(0.98);
+        }
+
+        .btn-submit svg {
+            width: 16px;
+            height: 16px;
+            opacity: 0.9;
+        }
+
+        /* Divider */
+        .section-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 24px 0;
+        }
+
+        /* Response area */
+        .response-label {
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .chat-response {
+            min-height: 100px;
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 18px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.75;
+            transition: border-color 0.2s;
+        }
+
+        .chat-response.has-content {
+            border-color: var(--blue-100);
+            background: var(--blue-50);
+        }
+
+        .chat-response .placeholder-text {
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        .chat-response pre {
+            white-space: pre-wrap;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .chat-response pre b {
+            color: var(--blue-700);
+            font-weight: 500;
+        }
+
+        /* Processing state */
+        .processing {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-muted);
+            font-size: 13.5px;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--blue-100);
+            border-top-color: var(--blue-400);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Footer */
+        .app-footer {
+            text-align: center;
+            margin-top: 28px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .app-footer .stack-tags {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .stack-tag {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            padding: 4px 12px;
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 400;
         }
     </style>
 </head>
 <body>
-    <div class="container chat-container">
-        <h1 class="chat-heading">Bio Medical RAG App</h1>
+    <div class="chat-container">
 
+        <!-- Header -->
+        <div class="app-header">
+            <div class="badge-pill">
+                <span class="dot"></span>
+                Retrieval-Augmented Generation
+            </div>
+            <h1 class="chat-heading">cliniq<span>AI</span></h1>
+            <p class="app-subtitle">Clinically grounded answers powered by open-source AI</p>
+        </div>
+
+        <!-- About Accordion -->
         <div class="accordion" id="appDescriptionAccordion">
             <div class="accordion-item">
                 <h2 class="accordion-header" id="descriptionHeading">
-                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseDescription" aria-expanded="true" aria-controls="collapseDescription">
-                        About This App
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseDescription" aria-expanded="false" aria-controls="collapseDescription">
+                        About this application
                     </button>
                 </h2>
                 <div id="collapseDescription" class="accordion-collapse collapse" aria-labelledby="descriptionHeading" data-bs-parent="#appDescriptionAccordion">
-                    <div class="accordion-body text-dark">
-                        This is a RAG implementation using Open Source stack. BioMistral 7B has been used to build this app along with PubMedBert as an embedding model, Qdrant as a self hosted Vector DB, and Langchain & Llama CPP as an orchestration frameworks.
+                    <div class="accordion-body">
+                        A RAG implementation built on an open-source stack. Uses <strong>BioMistral 7B</strong> as the language model, <strong>PubMedBERT</strong> for embeddings, <strong>Qdrant</strong> as the self-hosted vector database, and <strong>LangChain + LlamaCPP</strong> as orchestration frameworks.
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="row">
-            <div class="col">
-                <textarea id="userInput" class="form-control chat-input" placeholder="Type your query here..."></textarea>
-                <button id="submitBtn" class="btn chat-button">Submit</button>
-                <div id="response" class="chat-response"></div>
+        <!-- Main Panel -->
+        <div class="main-card">
+            <div class="row">
+                <div class="col">
+
+                    <div class="input-label">Your query</div>
+                    <textarea id="userInput" placeholder="Ask a biomedical question — e.g. What are the risk factors for type 2 diabetes?"></textarea>
+
+                    <button id="submitBtn" class="btn-submit">
+                        <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M2 8h12M9 4l5 4-5 4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Submit Query
+                    </button>
+
+                    <div class="section-divider"></div>
+
+                    <div class="response-label">Response</div>
+                    <div id="response" class="chat-response">
+                        <span class="placeholder-text">Your answer will appear here.</span>
+                    </div>
+
+                </div>
             </div>
         </div>
+
+        <!-- Footer -->
+        <div class="app-footer">
+            Powered by open-source biomedical AI
+            <div class="stack-tags">
+                <span class="stack-tag">BioMistral 7B</span>
+                <span class="stack-tag">PubMedBERT</span>
+                <span class="stack-tag">Qdrant</span>
+                <span class="stack-tag">LangChain</span>
+                <span class="stack-tag">LlamaCPP</span>
+            </div>
+        </div>
+
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        document.getElementById('submitBtn').addEventListener('click', async function() {
+        document.getElementById('submitBtn').addEventListener('click', async function () {
             var userInput = document.getElementById('userInput').value;
-            document.getElementById('response').innerHTML = '<p>Processing...</p>';
+            var responseEl = document.getElementById('response');
+
+            responseEl.classList.remove('has-content');
+            responseEl.innerHTML = '<div class="processing"><div class="spinner"></div>Processing your query…</div>';
+
             const formData = new FormData();
-            formData.append('query', userInput); 
+            formData.append('query', userInput);
+
             try {
                 const response = await fetch('/get_response', {
                     method: 'POST',
                     body: formData
                 });
 
-                if (!response.ok) {
-                    throw new Error('Network response was not ok');
-                }
+                if (!response.ok) throw new Error('Network response was not ok');
 
                 const data = await response.json();
-                document.getElementById('response').innerHTML = `<p>${data.answer}</p><br><pre><b>Context: </b> ${data.source_document}</pre><br><pre><b>Source Document: </b> ${data.doc}</pre>`;
+                responseEl.classList.add('has-content');
+                responseEl.innerHTML = `<p>${data.answer}</p><pre><b>Context:</b> ${data.source_document}</pre><pre><b>Source Document:</b> ${data.doc}</pre>`;
             } catch (error) {
                 console.error('Error:', error);
-                document.getElementById('response').innerHTML = '<p>Error processing your request</p>';
+                responseEl.classList.remove('has-content');
+                responseEl.innerHTML = '<span class="placeholder-text">Error processing your request. Please try again.</span>';
             }
         });
-
     </script>
 </body>
 </html>
